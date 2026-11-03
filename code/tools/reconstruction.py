@@ -64,6 +64,12 @@ def reconstruct(sightings: Iterable[Sighting], citable: Optional[Callable[[str],
         latest: Dict[str, Sighting] = {}
         for copy in sorted({copy_of(s) for s in evidence}):
             latest[copy] = _newest(s for s in evidence if copy_of(s) == copy)
+        conflict = set()  # same copy, same instant, opposite presence: nothing orders them
+        for copy, newest in latest.items():
+            tied = [s for s in evidence if copy_of(s) == copy and s.observed_at == newest.observed_at]
+            if len({s.presence for s in tied}) > 1:
+                conflict.update(s.ref for s in tied)
+        conflict = sorted(conflict)
         present = [s for s in latest.values() if s.presence == PRESENT]
         absent = [s for s in latest.values() if s.presence == ABSENT]
         usable = citable or (lambda ref: True)
@@ -102,17 +108,18 @@ def reconstruct(sightings: Iterable[Sighting], citable: Optional[Callable[[str],
             category=_category(group, rid), presence=presence, ref=ref, exposed=exposed,
             attributable=attributable, flags=tuple(sorted(flags.items())), inferred=bool(observed) and not explicit,
             copies=tuple((copy, s.presence, s.ref) for copy, s in sorted(latest.items())),
+            conflict=tuple(conflict),
         ))
     return states
+
+
+def rebuild(state: CaseState, ctx: ToolContext) -> None:
+    """Rebuild `state.resources` from the stored sightings (also called by the investigator after it adds some)."""
+    sightings = [Sighting.from_observation(o) for o in state.observations if o.kind != EvidenceKind.AUDIT]
+    state.resources = reconstruct(sightings, ctx.evidence_ok)
 
 
 def make_tool():
     """STATE_RECONSTRUCTION tool: rebuild `state.resources` from the stored sightings."""
 
-    def reconstruct_state(state: CaseState, ctx: ToolContext) -> None:
-        sightings = [
-            Sighting.from_observation(o) for o in state.observations if o.kind != EvidenceKind.AUDIT
-        ]
-        state.resources = reconstruct(sightings, ctx.evidence_ok)
-
-    return reconstruct_state
+    return rebuild

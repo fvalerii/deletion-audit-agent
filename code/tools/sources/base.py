@@ -111,6 +111,11 @@ def scan_text(text: str) -> List[Tuple[str, str]]:
     return found
 
 
+def mask_identifiers(text: str) -> str:
+    """Replace printed emails and phone numbers with placeholders (what a model may see of a record)."""
+    return _PHONE.sub("[phone]", _EMAIL.sub("[email]", text or ""))
+
+
 def parse_bool(value: object) -> Optional[str]:
     """'true' or 'false' for the many spellings sources use, else None."""
     if isinstance(value, bool):

@@ -7,11 +7,11 @@ import tempfile
 
 DELETE_TEXTS = [
     "Please delete my account and all personal data.",
-    "Je demande la suppression définitive du compte associé à cette adresse e-mail.",
+    "Je demande la suppression d\u00e9finitive du compte associ\u00e9 \u00e0 cette adresse e-mail.",
     "Quiero que eliminen mi cuenta y mis datos personales.",
-    "Bitte löschen Sie mein Konto und meine Daten.",
-    "このメールアドレスに関連するアカウントの完全な削除を依頼します。",
-    "请删除我的账户和所有个人信息。",
+    "Bitte l\u00f6schen Sie mein Konto und meine Daten.",
+    "\u3053\u306e\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u306b\u95a2\u9023\u3059\u308b\u30a2\u30ab\u30a6\u30f3\u30c8\u306e\u5b8c\u5168\u306a\u524a\u9664\u3092\u4f9d\u983c\u3057\u307e\u3059\u3002",
+    "\u8bf7\u5220\u9664\u6211\u7684\u8d26\u6237\u548c\u6240\u6709\u4e2a\u4eba\u4fe1\u606f\u3002",
     "Please close my account permanently.",
     "Can you verify that my account was deleted?",           # auditing a deletion still concerns deletion
     "Please remove my profile and the personal details attached to it.",
@@ -31,7 +31,7 @@ NOT_APPLICABLE_TEXTS = [
     "Please do not delete my account; I only need to update my phone number.",
     "I am not asking for deletion, just to stop promotional emails.",
     "Please keep my account active and change the email address.",
-    "アカウントの削除はしないでください。メールアドレスの変更をお願いします。",
+    "\u30a2\u30ab\u30a6\u30f3\u30c8\u306e\u524a\u9664\u306f\u3057\u306a\u3044\u3067\u304f\u3060\u3055\u3044\u3002\u30e1\u30fc\u30eb\u30a2\u30c9\u30ec\u30b9\u306e\u5909\u66f4\u3092\u304a\u9858\u3044\u3057\u307e\u3059\u3002",
 ]
 
 

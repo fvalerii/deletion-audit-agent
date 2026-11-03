@@ -1,0 +1,62 @@
+Northstar Shop
+
+Sidebar navigation:
+- Connections (selected/active)
+- Topology
+- Monitoring
+- Events
+- Destinations
+- Settings
+
+Sidebar footer:
+BridgeOps
+Production workspace
+build 2026.10.4
+
+Top bar:
+BridgeOps
+Search connectors... (search field, empty)
+Production
+Help
+B (avatar)
+
+Breadcrumb: Northstar Shop / BridgeOps / Connections
+Title: Connections
+Badge: 12 connectors
+PRODUCTION · eu-west · 07 Aug 2026 08:00 UTC
+
+Buttons: Filter (enabled), Export (enabled), Actions (enabled, primary/blue)
+
+Tabs: Topology (selected/active), Throughput, Recent deliveries
+
+Metric cards:
+- Healthy: 12
+- Events / hour: 4,113
+- Delivery p95: 1.8 s
+- Backlog: 18
+- Destination health: Healthy
+
+Topology panel
+Header: Topology — "Updated moments ago · 4 records"
+
+Table columns: Connector | Destination | Selector | Mode | Events/hour | Last contact
+
+Rows:
+1. data_flow_1121 | customer_analytics_warehouse | jain.aditi@gmail.com | Continuous | 1,284 | 07:59:42 (row highlighted/selected)
+2. data_flow_9846 | customer_analytics_warehouse | lucia-torres@gmail.com | Continuous | 842 | 07:59:36
+3. Order notifications | notification_service | order events | Continuous | 650 | 07:59:28
+4. Delivery tracking | logistics_warehouse | shipment events | Continuous | 420 | 07:59:13
+
+Detail panel: data_flow_1121 (... menu)
+- Status: Healthy
+- Owner: Data Platform
+- Destination: customer_analytics_warehouse
+- Selector: jain.aditi@gmail.com
+- Sync mode: Continuous sync
+- Last response: 200 OK · 1.8 s
+
+Activity:
+- 07:59:42 — 124 events delivered
+- 07:58:10 — checkpoint committed
+- 07:56:44 — 18 events retried
+- 07:55:02 — destination acknowledged batch

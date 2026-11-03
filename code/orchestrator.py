@@ -13,10 +13,10 @@ Control flow rules:
   after every stage, so a loop-back is simply picked up.
 - EVIDENCE_GATHERING repeats its tools until no known identifier is unsearched.
 - When the loop budget is exhausted the case is decided with what was gathered
-  (state.loop_limit_hit is set); it is never failed for that reason.
-- A failing tool is recorded in state.errors and the case continues. A case
-  with no valid proposal at the end is "unresolved" and never gets a made-up row (write_results then
-  applies the documented fallback only to authorized requests).
+  (state.loop_limit_hit is set), but the completion gate then refuses COMPLETE.
+- A failing tool is recorded in state.errors and the case continues; the gate refuses COMPLETE
+  for it. A case with no valid proposal at the end is "unresolved": write_results refuses to
+  write rather than invent a row or use a placeholder that skips validation.
 """
 
 from dataclasses import dataclass, field
@@ -124,21 +124,14 @@ class Orchestrator:
         return result
 
 
-def fallback_cases(result: RunResult) -> List[str]:
-    """Authorized requests whose state could not be established: they get the placeholder row."""
-    return sorted(s.request.case_id for s in result.unresolved if s.authorized is True)
-
-
 def write_results(result: RunResult, dataset: Dataset, path: str) -> int:
-    """Write output.csv with one row per request.
+    """Write output.csv with one row per request, every row validated like any other.
 
-    A request that is authorized but has no establishable state (no proposal) gets out.fallback_row,
-    and is listed by fallback_cases() so reports can count it. Any other unresolved case (for example
-    an authorization nobody could decide) is never invented: nothing is written and the gaps are named.
+    A case without a valid answer (authorization nobody could decide, or nothing citable to put in a
+    valid row) is never invented or papered over with a placeholder: nothing is written and the cases
+    are named, so a missing answer can never be mistaken for a completed deletion.
     """
-    fallback = fallback_cases(result)
-    stuck = [s.request.case_id for s in result.unresolved if s.request.case_id not in set(fallback)]
-    if stuck:
-        raise out.SchemaError(f"{len(stuck)} unresolved cases without a fallback, nothing written: {stuck[:10]}")
-    rows = list(result.rows) + [out.fallback_row(cid) for cid in fallback]
-    return out.write_output(path, rows, [r.case_id for r in dataset.requests], fallback_ids=fallback)
+    if result.unresolved:
+        stuck = sorted(s.request.case_id for s in result.unresolved)
+        raise out.SchemaError(f"{len(stuck)} unresolved cases, nothing written: {stuck[:10]}")
+    return out.write_output(path, list(result.rows), [r.case_id for r in dataset.requests])

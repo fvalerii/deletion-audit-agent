@@ -1,0 +1,60 @@
+Northstar Shop
+
+Home
+Audience Operations (selected/active nav item)
+Campaigns
+Journeys
+Products
+Analytics
+Data
+Settings
+
+Audience Operations
+Production workspace
+build 2026.10.4
+
+Header:
+Audience Operations
+Search field: "Search customers, audiences, campaigns..." (empty, placeholder shown)
+Production
+Help
+AO (avatar)
+
+Breadcrumb: Northstar Shop / Audience Operations / Audience Operations
+Title: Soo-jin Park
+Badge: Live
+marketing_001 · sj.park@naver.com · +82 10-5837-9451
+
+Buttons: Filter (default), Export (default), Actions (primary, blue)
+
+Tabs: Profile (selected), Attributes, Memberships, Activity
+
+Summary cards:
+Market: South Korea
+Language: Korean
+Email opt-in: Yes
+SMS opt-in: No
+Last refreshed: 15 Sep 2026 23:40 UTC
+
+Profile panel
+Updated moments ago · 4 records
+
+Table:
+Time | Activity | Detail
+1 23:40 | Product-category update | Desk accessories · Drinkware (row highlighted)
+2 23:38 | Campaign eligibility check | Autumn offers · Eligible
+3 23:35 | Profile refresh | Live profile fields updated
+4 23:32 | Audience evaluation | Returning customers — East Asia
+
+Audience membership panel (menu "···")
+Audience: Returning customers — East Asia
+Segments: Repeat customer · Home &amp; lifestyle · Mobile shopper
+Preferred categories: Desk accessories · Drinkware
+Last campaign: Autumn offers
+Open rate: 32.4%
+Click rate: 6.8%
+
+Activity
+- Autumn offers — 32.4% open rate
+- Home &amp; Lifestyle Picks — 28.7% open rate
+- Profile refreshed from live data — Recorded

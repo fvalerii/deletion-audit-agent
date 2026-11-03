@@ -189,22 +189,6 @@ def validate_steps(
                 )
 
 
-FALLBACK_STATUS = COMPLETE
-
-
-def fallback_row(case_id: str) -> tuple:
-    """Placeholder row for an authorized request whose state the evidence cannot establish.
-
-    The output needs one row per request. When no resource has an established state there is no
-    evidence to cite, so the row is COMPLETE with an empty list (the status the comparable
-    account-only cases have). It deliberately bypasses the step rules and may only be written
-    through write_output(..., fallback_ids=...), which keeps it visible and countable.
-    """
-    if not isinstance(case_id, str) or not case_id:
-        raise SchemaError("case_id must be a non-empty string")
-    return (case_id, FALLBACK_STATUS, "[]")
-
-
 def serialize_steps(steps: list) -> str:
     """Deterministic JSON: sorted keys, compact separators, array order kept."""
     return json.dumps(steps, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -226,6 +210,7 @@ def validate_row(
     return (case_id, status, serialize_steps(steps))
 
 
+
 def case_sort_key(case_id: str) -> tuple:
     """Natural order for case ids: digit runs compare as numbers, so case_33 comes before case_100.
 
@@ -239,12 +224,11 @@ def write_output(
     path: str,
     rows: Iterable[tuple],
     expected_case_ids: Iterable[str],
-    fallback_ids: Iterable[str] = (),
 ) -> int:
     """Validate and write output.csv; nothing is written unless every row passes.
 
-    rows are (case_id, status, steps_json) tuples as returned by validate_row. Rows named in
-    fallback_ids must be exactly fallback_row(case_id); every other row is fully validated.
+    rows are (case_id, status, steps_json) tuples as returned by validate_row. Every row is validated
+    again from its serialized form; there is no exemption for any kind of row.
     Returns the number of data rows written.
     """
     rows = sorted(rows, key=lambda r: case_sort_key(r[0]))
@@ -261,12 +245,7 @@ def write_output(
         )
 
     # Re-validate the serialized form so hand-built rows cannot bypass the schema.
-    fallback = set(fallback_ids)
     for case_id, status, steps_json in rows:
-        if case_id in fallback:
-            if (case_id, status, steps_json) != fallback_row(case_id):
-                raise SchemaError(f"{case_id}: a fallback row must be COMPLETE with steps_json []")
-            continue
         try:
             steps = json.loads(steps_json)
         except json.JSONDecodeError as exc:

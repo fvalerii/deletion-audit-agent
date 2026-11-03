@@ -30,6 +30,8 @@ DEFAULT_MODEL = "claude-sonnet-5-5"  # reads PDFs and images; no need for a larg
 PURPOSE = "PDF/image transcription"
 MAX_TRANSCRIPT_CHARS = 30_000
 CACHE_DIR = os.path.join(REPO_ROOT, ".cache", "extractions")
+# Read-only transcripts shipped with the code (same content-hash keys), so a run without an API key reads the same text.
+PRECOMPUTED_DIR = os.path.join(REPO_ROOT, "code", "precomputed", "extractions")
 
 MEDIA_TYPES = {".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
                ".gif": "image/gif", ".webp": "image/webp"}
@@ -81,6 +83,7 @@ class LLMExtractor:
     def __init__(
         self, client=None, model: Optional[str] = None, tracker: Optional[usage.UsageTracker] = None,
         cache_dir: Optional[str] = CACHE_DIR, api_errors: Optional[tuple] = None,
+        precomputed_dir: Optional[str] = PRECOMPUTED_DIR, live: bool = True,
     ):
         if client is None:
             load_env()
@@ -88,6 +91,8 @@ class LLMExtractor:
         self.model = model or os.environ.get("AUDIT_LLM_MODEL", DEFAULT_MODEL)
         self.tracker = tracker or usage.TRACKER
         self.cache_dir = cache_dir
+        self.precomputed_dir = precomputed_dir
+        self.live = live  # False: never call the model, only read cached or shipped transcripts
         self._api_errors = api_errors
         self._memo: Dict[str, object] = {}  # key -> transcript or the EvidenceError to re-raise
 
@@ -110,8 +115,6 @@ class LLMExtractor:
 
     def __call__(self, raw: bytes, path: str) -> str:
         name = os.path.basename(path)
-        if os.environ.get("AUDIT_LLM", "").lower() == "off":
-            raise EvidenceError(f"{name}: extraction disabled (AUDIT_LLM=off)")
         media_type = media_type_for(path)
         if media_type is None:
             raise EvidenceError(f"{name}: unsupported file type")
@@ -121,6 +124,8 @@ class LLMExtractor:
                 hit = self._cached(key)
                 if hit:
                     self.tracker.record_cache_hit(PURPOSE)
+                elif not self.live or os.environ.get("AUDIT_LLM", "").lower() == "off":
+                    raise EvidenceError(f"{name}: no model call allowed and no cached transcript")
                 self._memo[key] = hit or self._extract(key, name, raw, media_type)
             except EvidenceError as exc:
                 self._memo[key] = exc
@@ -130,13 +135,15 @@ class LLMExtractor:
         return result  # type: ignore[return-value]
 
     def _cached(self, key: str) -> Optional[str]:
-        if not self.cache_dir:
-            return None
-        try:
-            with open(os.path.join(self.cache_dir, key + ".txt"), encoding="utf-8") as fh:
-                return fh.read()
-        except OSError:
-            return None
+        for directory in (self.cache_dir, self.precomputed_dir):
+            if not directory:
+                continue
+            try:
+                with open(os.path.join(directory, key + ".txt"), encoding="utf-8") as fh:
+                    return fh.read()
+            except OSError:
+                continue
+        return None
 
     def _store(self, key: str, text: str) -> None:
         if not self.cache_dir:
@@ -168,7 +175,9 @@ class LLMExtractor:
         return text
 
 
-def default_extractors(extractor: Optional[Callable[[bytes, str], str]] = None) -> Dict[EvidenceKind, Callable]:
-    """The extractor registry for Orchestrator(extractors=...): one callable serves PDFs and images."""
-    fn = extractor or LLMExtractor()
+def default_extractors(extractor: Optional[Callable[[bytes, str], str]] = None, live: bool = True) -> Dict[EvidenceKind, Callable]:
+    """The extractor registry for Orchestrator(extractors=...): one callable serves PDFs and images.
+
+    live=False reads cached or shipped transcripts but never calls the model."""
+    fn = extractor or LLMExtractor(live=live)
     return {EvidenceKind.DOCUMENT: fn, EvidenceKind.IMAGE: fn}

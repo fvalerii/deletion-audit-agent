@@ -1,0 +1,67 @@
+Northstar Shop
+
+Sidebar:
+- Inbox (selected/active)
+- My tickets
+- Assigned to me
+- Mentions
+- Customer search
+- Knowledge base
+- Reports
+
+(Each sidebar item has a checkbox-style icon, all unchecked.)
+
+Footer of sidebar:
+Helpline Console
+Production workspace
+build 2026.10.4
+
+Top bar:
+Helpline Console
+Search field: "Search tickets, customers, orders..."
+Production
+Help
+Avatar: HC
+
+Breadcrumb: Northstar Shop / Helpline Console / Inbox
+
+Title: CS-5034 · Where is my delivery?
+Badge: SLA 01:42
+Subtitle: support_1034 · Kofi Ageyman · Normal priority
+
+Buttons: Filter, Export, Actions (Actions is primary/highlighted blue)
+
+Tabs: Conversation (active), Internal notes, Activity
+
+Info cards:
+- Customer: Kofi Ageyman
+- Email: kagyeman8947@fastmail.com
+- Assigned: Maya Chen
+- Tags: Delivery · Tracking · Order update
+
+Conversation panel
+Header: Conversation — Updated moments ago · 4 records
+
+Table:
+Time | Sender | Message
+1 09:12 | Kofi Ageyman | Could you let me know where my order is and when it is expected to arrive? (row highlighted)
+2 09:13 | Northstar Bot | We received your message and are checking the order details.
+3 09:28 | Maya Chen | The parcel reached the regional hub and is on track for delivery on 26 May.
+4 09:35 | Kofi Ageyman | Thanks for the update.
+
+Order panel
+Header: Order ORD-20265034 (menu "···")
+
+- Product: Running shoes
+- Status: In transit
+- Carrier: SwiftShip
+- Tracking: SWF-884103
+- Expected: 26 May 2026
+- Assigned agent: Maya Chen
+
+Activity:
+- 22 May — Order confirmed
+- 23 May — Dispatched
+- 24 May 07:46 — Reached regional hub
+- 24 May 08:15 — In transit
+- 26 May — Delivery expected

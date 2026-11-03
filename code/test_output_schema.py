@@ -88,15 +88,17 @@ class RowOrderTest(unittest.TestCase):
         self.assertEqual(sorted(ids, key=S.case_sort_key), written)
 
 
-class FallbackRowTest(unittest.TestCase):
-    def test_fallback_rows_are_only_accepted_when_named(self):
+class NoExemptionTest(unittest.TestCase):
+    def test_a_completed_claim_without_evidence_cannot_be_written(self):
         path = os.path.join(tempfile.mkdtemp(), "o.csv")
-        rows = [S.fallback_row("case_1")]
-        with self.assertRaises(S.SchemaError):          # COMPLETE with no steps fails normal validation
-            S.write_output(path, rows, ["case_1"])
-        self.assertEqual(S.write_output(path, rows, ["case_1"], fallback_ids=["case_1"]), 1)
-        with self.assertRaisesRegex(S.SchemaError, "fallback row must be"):
-            S.write_output(path, [("case_1", S.INCOMPLETE, "[]")], ["case_1"], fallback_ids=["case_1"])
+        with self.assertRaises(S.SchemaError):          # COMPLETE with no steps: the old placeholder shape
+            S.write_output(path, [("case_1", S.COMPLETE, "[]")], ["case_1"])
+        with self.assertRaises(S.SchemaError):          # INCOMPLETE without findings fails the same validation
+            S.write_output(path, [("case_1", S.INCOMPLETE, "[]")], ["case_1"])
+        self.assertFalse(os.path.exists(path))
+        self.assertFalse(hasattr(S, "fallback_row"))
+        with self.assertRaises(TypeError):
+            S.write_output(path, [], [], fallback_ids=["case_1"])
 
 
 if __name__ == "__main__":

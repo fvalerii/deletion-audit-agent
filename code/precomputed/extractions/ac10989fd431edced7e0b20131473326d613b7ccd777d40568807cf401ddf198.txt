@@ -1,0 +1,57 @@
+Northstar Shop
+
+Sidebar:
+- Customer Search (selected/active)
+- Product Search
+- Order Search
+- Indexes
+- Cluster health
+- Slow queries
+
+Footer (sidebar):
+Search Console
+Production workspace
+build 2026.10.4
+
+Top bar:
+Search Console
+Search field: email:g.silva76@gmail.com
+Production
+Help
+Avatar: SC
+
+Breadcrumb: Northstar Shop / Search Console / Customer Search
+Title: Customer Search
+Badge: 2 hits
+Subtitle: customer_directory_v3 / prod-eu
+Buttons: Filter, Export, Actions (primary, blue)
+
+Tabs: Results (2) [selected], Query details, Shard timing
+
+Stat cards:
+- Executed: 01 Sep 2026 06:00:14 UTC
+- Latency: 184 ms
+- Index: customer_directory_v3
+- Environment: prod-eu
+- Shard total: 184 ms
+
+Results (2)
+Updated moments ago · 2 records
+
+Table:
+_id | Display name | Email | Customer reference | Score | Last indexed
+1 search_428 | Gabriel Silva | g.silva76@gmail.com | user_13 | 9.84 | 05:58:21 UTC (row highlighted/selected)
+2 search_1874 | — | g.silva76.jr@gmail.com | — | 4.12 | 05:55:03 UTC
+
+Raw document · search_428 (menu: ···)
+_index: customer_directory_v3
+_id: search_428
+display_name: Gabriel Silva
+email: g.silva76@gmail.com
+customer_reference: user_13
+indexed_at: 2026-09-01T05:58:21Z
+
+Activity
+- 06:00:14 — email:g.silva76@gmail.com · 2 hits
+- 05:42:03 — customer_reference:user_9842 · 1 hit
+- 05:31:18 — display_name:"Aditi Jain" · 1 hit

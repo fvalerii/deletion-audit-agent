@@ -267,6 +267,7 @@ class ResourceState:
     flags: Tuple[Tuple[str, str], ...] = ()  # latest stated enabled / restore_allowed / treatment / ...
     copies: Tuple[Tuple[str, str, str], ...] = ()  # (copy, presence, ref) for the latest sighting of each copy
     inferred: bool = False  # presence rests only on absence from a store listing, never on a record naming the resource
+    conflict: Tuple[str, ...] = ()  # evidence ids whose newest sightings of one copy disagree on presence (same instant)
 
     def flag(self, name: str, default: str = "") -> str:
         return dict(self.flags).get(name, default)

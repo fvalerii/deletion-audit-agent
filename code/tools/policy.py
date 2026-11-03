@@ -34,7 +34,7 @@ from tools.sources.base import ABSENT, PRESENT, UNKNOWN
 DELETE, REDACT, ANONYMIZE, RETAIN, DISABLE, BLOCK = "DELETE", "REDACT", "ANONYMIZE", "RETAIN", "DISABLE", "BLOCK"
 DATA_FLOW, BACKUP_ARCHIVE = "DATA_FLOW", "BACKUP_ARCHIVE"
 
-_ACTION_STEPS = {  # action -> (verification op, remediation op)
+ACTION_STEPS = {  # action -> (verification op, remediation op)
     DELETE: ("VERIFY_RECORD_ABSENT", "DELETE_RECORD"),
     REDACT: ("VERIFY_RECORD_REDACTED", "REDACT_RECORD"),
     ANONYMIZE: ("VERIFY_RECORD_ANONYMIZED", "ANONYMIZE_RECORD"),
@@ -101,7 +101,7 @@ def decide(res: ResourceState, rules: RuleBook, audit_at: datetime) -> Optional[
 
 def _requirement(res: ResourceState, rule_id: str, action: str, violation: str, reason: str,
                  presence: Optional[str] = None, ref: Optional[str] = None) -> Requirement:
-    verify, remediate = _ACTION_STEPS[action]
+    verify, remediate = ACTION_STEPS[action]
     if not violation:
         remediate = ""
     return Requirement(res.system_id, res.resource_id, res.category, rule_id, action, verify, remediate, violation,

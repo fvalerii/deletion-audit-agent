@@ -1,0 +1,69 @@
+Northstar Shop
+
+Sidebar navigation:
+- Overview
+- Real-time
+- Users (selected/active)
+- Products
+- Funnels
+- Journeys
+- Audiences
+- Reports
+
+Sidebar footer:
+Pulse Analytics
+Production workspace
+build 2026.10.4
+
+Top bar:
+Pulse Analytics
+Search field: "Search users, products, orders or events..."
+Production
+Help
+Avatar: PA
+
+Breadcrumb: Northstar Shop / Pulse Analytics / Users
+
+Omar Darwish
+Badge: Last 90 days
+user_20 · analytics_7438 · darwish.omar@icloud.com
+
+Buttons: Filter, Export, Actions (primary, blue)
+
+Tabs:
+- Event timeline (active)
+- Sessions (12)
+- Orders (2)
+- Products viewed (19)
+
+Summary cards:
+- Sessions: 12 (sparkline)
+- Products viewed: 19 (sparkline)
+- Completed orders: 2 (sparkline)
+- Revenue: USD 167.42 (sparkline)
+- Mobile / Desktop: 67% / 33%
+- Acquisition: Organic search
+
+Event timeline
+Updated moments ago · 5 records
+
+| Time | Event | Product / detail | Value | Device |
+|---|---|---|---|---|
+| 1 14:22 (row highlighted) | Order completed | Ceramic coffee set | USD 84.21 | Mobile |
+| 2 14:20 | Checkout started | 2 items | USD 84.21 | Mobile |
+| 3 14:17 | Product viewed | Ceramic coffee set | — | Mobile |
+| 4 14:16 | Added to cart | Ceramic coffee set | USD 42.00 | Mobile |
+| 5 14:12 | Product viewed | Stoneware mug | USD 18.00 | Desktop |
+
+Profile attributes (menu: ···)
+- Market: AE
+- Audience: Returning shopper
+- Interest: Coffee &amp; dining
+- Last activity: 13 Jul 2026 14:22 UTC
+- First seen: 21 Apr 2026 09:14 UTC
+
+Activity
+- 13 Jul — 6 events in active session
+- 08 Jul — Order completed · USD 83.21
+- 30 Jun — Product search · coffee set
+- 22 Jun — Campaign opened

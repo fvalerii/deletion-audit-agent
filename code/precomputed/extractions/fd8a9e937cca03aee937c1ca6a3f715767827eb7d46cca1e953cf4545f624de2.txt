@@ -1,0 +1,62 @@
+Northstar Shop
+
+Sidebar navigation:
+Home
+Customer references (currently selected / highlighted)
+Orders
+Support
+Finance
+Data management
+Reports
+
+Sidebar footer:
+Customer Reference Registry
+Production workspace
+build 2026.10.4
+
+Top bar:
+Customer Reference Registry
+Search field: "Search references, orders, support cases or finance records..."
+Production
+Help
+Avatar: CR
+
+Breadcrumb: Northstar Shop / Customer Reference Registry / Customer references
+
+Title: user_17
+Badge: Retained reference
+Subtitle: Customer key · Account Platform · eu-west
+
+Buttons: Filter (enabled), Export (enabled), Actions (enabled, primary blue)
+
+Tabs: Overview (selected/active), Linked records, History
+
+Summary cards:
+- Reference type: Customer key
+- Created: 11 Jan 2024 08:42 UTC
+- Most recent update: 10 Mar 2026 07:18 UTC
+- Owner team: Account Platform
+
+Overview panel
+Header: Overview — "Updated moments ago · 4 records"
+
+Table:
+System | Record reference | Relationship | Created (UTC) | Status
+1 Orders | ORD-20263245 | Linked to customer | 11 Jan 2024 08:45 | Active (green dot) (row highlighted)
+2 Support | CS-3245 | Linked to customer | 14 Feb 2024 12:16 | Active (green dot)
+3 Support | CS-3378 | Linked to customer | 03 Jun 2024 09:27 | Active (green dot)
+4 Finance | FIN-7742 | Linked to customer | 22 Aug 2024 15:03 | Active (green dot)
+
+History panel (menu "···")
+10 Mar 2026 | Metadata reviewed
+22 Aug 2024 | Finance link added
+03 Jun 2024 | Support link added
+14 Feb 2024 | Support link added
+11 Jan 2024 | Reference created
+
+Activity
+- Reference created — Recorded
+- Order link added — ORD-20263245
+- Support links added — CS-3245, CS-3378
+- Finance link added — FIN-7742
+- Metadata reviewed — Recorded

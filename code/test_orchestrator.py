@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import output_schema as out
 import state as S
-from orchestrator import Orchestrator, RunResult, fallback_cases, write_results
+from orchestrator import Orchestrator, RunResult, write_results
 from test_state import make_dataset, make_request
 
 
@@ -161,15 +161,15 @@ class OrchestratorTest(unittest.TestCase):
             write_results(unresolved, ds, os.path.join(self.tmp, "none.csv"))
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "none.csv")))
 
-    def test_authorized_case_without_a_proposal_gets_the_documented_fallback_row(self):
+    def test_authorized_case_without_a_proposal_is_never_given_a_placeholder_row(self):
         r2 = replace(self.request, case_id="case_0")
         ds = with_requests(self.ds, self.request, r2)
         result = Orchestrator({S.Stage.AUTHORIZATION: [authorize(True)]}).run_all(ds)   # no planner: nothing proposed
-        self.assertEqual(fallback_cases(result), ["case_0", "case_1"])
-        path = os.path.join(self.tmp, "fallback.csv")
-        self.assertEqual(write_results(result, ds, path), 2)
-        with open(path, encoding="utf-8") as fh:
-            self.assertEqual(fh.read().splitlines(), ["case_id,deletion_status,steps_json", "case_0,COMPLETE,[]", "case_1,COMPLETE,[]"])
+        self.assertEqual(sorted(s.request.case_id for s in result.unresolved), ["case_0", "case_1"])
+        path = os.path.join(self.tmp, "none.csv")
+        with self.assertRaisesRegex(out.SchemaError, "2 unresolved cases"):
+            write_results(result, ds, path)
+        self.assertFalse(os.path.exists(path))
 
 
 if __name__ == "__main__":

@@ -13,6 +13,12 @@ tuned to the output):
   custom_06  time boundaries                     -> COMPLETE: evidence after audit_at and before the request is ignored
   custom_07  late export, early records          -> INCOMPLETE: a file exported after audit_at whose records are dated before it is
                                                     read (content clock) but never cited
+  custom_08  resource known only by an alias     -> INCOMPLETE: the catalog names an export by its statement number; the
+                                                    investigator finds the number on a customer statement and the export is
+                                                    reported from that document, not from the workflow claim
+  custom_09  unknown state, no evidence at all   -> INCOMPLETE, not COMPLETE: the workflow claims a deletion and the account
+                                                    is verified absent, but an export's state is unknown; the completion gate
+                                                    refuses COMPLETE and the finding cites the claim, labelled in a GATE note
 
 Everything is fictional. The rules come from the real deletion_rules.csv. Each case that needs an account
 attributed by elimination has its own reported_at, so no two cases compete for the same deletion event.
@@ -75,6 +81,18 @@ def _delete_event(i: int, rid: str, result: str = "SUCCESS", when: str = "2026-0
     return Activity(f"activity_{i}", ts(when), "DELETE_RECORD", "deletion_worker", "account_service", rid, result,
                     f"Deletion worker submitted primary profile {rid} to account_service.")
 
+
+STATEMENT_71 = "fake pdf bytes; the evaluation's stand-in extractor returns the transcript below"
+STATEMENT_TRANSCRIPT = """NORTHSTAR SHOP - CUSTOMER STATEMENT
+Statement STMT-2026-0071
+
+Customer and order
+
+Record | Customer Ines Moreau
+Detail | ines.moreau@example.com
+Detail | statement STMT-2026-0071
+Detail | order ORD-20260071
+"""
 
 FAILOVER_SQL = """-- Ghost Data Still Exists: point-in-time database snapshot
 BEGIN TRANSACTION;
@@ -209,6 +227,43 @@ def build() -> Tuple[Dataset, List[CustomCase]]:
         ("VERIFY_RECORD_PRESENT", "security_service", "audit_record_61", ""),
     ], checks=[("the late export is never cited", lambda st, late=late: all(s["evidence_id"] != late for s in st.steps or []))]))
 
+    # 08: an export the catalog names only by an alias (a statement number); a customer statement printed with the
+    # subject's email carries the number, so the investigator can establish that the export still exists
+    users.append(_user(71, "Ines Moreau", "ines.moreau@example.com", "+33 600 000 071"))
+    activity.append(_delete_event(4, "account_71", "SUCCESS", "2026-09-06T11:00:00Z"))
+    activity.append(Activity("activity_5", ts("2026-09-06T09:00:00Z"), "LINK_RESOURCE_IDENTITY", "data_catalog", "export_service",
+                             "export_71", "SUCCESS",
+                             "Data catalog linked export_71 (STMT-2026-0071) to ines.moreau@example.com and user_71."))
+    early = "2026-09-10T07:00:00Z"  # older than the other bundles, so their citations stay the newest listing
+    add("evidence/records/bundle_71_20260910.json", _bundle(("account_service", "customer_profiles", []), captured=early), captured=early)
+    statement = add("evidence/documents/statement_71.pdf", STATEMENT_71)
+    cases.append(CustomCase("custom_08", "resource known only by an alias", _request(
+        "custom_08", "ines.moreau@example.com", "COMPLETE", DELETE_TEXT, reported="2026-09-06T12:00:00Z"), out.INCOMPLETE, [
+        ("REPORT_REMAINING_RECORD", "export_service", "export_71", statement),
+        ("DELETE_RECORD", "export_service", "export_71", ""),
+        ("VERIFY_RECORD_ABSENT", "account_service", "account_71", ""),
+        ("VERIFY_RECORD_ABSENT", "export_service", "export_71", ""),
+    ], checks=[("the finding cites the statement, not the claim", lambda st, statement=statement: any(
+        s["phase"] == "FINDING" and s["evidence_id"] == statement for s in st.steps or [])),
+        ("the alias was followed", lambda st: any(n.startswith("INVESTIGATOR export_71") for n in st.notes))]))
+
+    # 09: the workflow claims a deletion of an export, nothing in any file shows its state, the account is verified absent
+    users.append(_user(81, "Yuki Tanabe", "yuki.tanabe@example.com", "+81 90 0000 0081"))
+    activity.append(_delete_event(6, "account_81", "SUCCESS", "2026-09-09T11:00:00Z"))
+    claim = Activity("activity_7", ts("2026-09-09T09:00:00Z"), "LINK_RESOURCE_IDENTITY", "data_catalog", "export_service",
+                     "export_81", "SUCCESS",
+                     "Data catalog linked export_81 (STMT-2026-0081) to yuki.tanabe@example.com and user_81.")
+    activity.append(claim)
+    add("evidence/records/bundle_81_20260910.json", _bundle(("account_service", "customer_profiles", []), captured=early), captured=early)
+    cases.append(CustomCase("custom_09", "unknown state, no evidence at all", _request(
+        "custom_09", "yuki.tanabe@example.com", "COMPLETE", DELETE_TEXT, reported="2026-09-09T12:00:00Z"), out.INCOMPLETE, [
+        ("REPORT_REMAINING_RECORD", "export_service", "export_81", claim.activity_id),
+        ("DELETE_RECORD", "export_service", "export_81", ""),
+        ("VERIFY_RECORD_ABSENT", "account_service", "account_81", ""),
+        ("VERIFY_RECORD_ABSENT", "export_service", "export_81", ""),
+    ], checks=[("COMPLETE was refused by the gate", lambda st: any(n.startswith("GATE: COMPLETE refused") for n in st.notes)),
+               ("the finding is labelled as resting on a claim", lambda st: any("UNRESOLVED_STATE export_81" in n for n in st.notes))]))
+
     manifest = []
     for rel, (text, captured) in files.items():
         full = os.path.join(root, rel)
@@ -223,8 +278,20 @@ def build() -> Tuple[Dataset, List[CustomCase]]:
     return dataset, cases
 
 
-def run(llm_fallback=None) -> List[tuple]:
+def custom_extractors():
+    """Stand-in transcription for the synthetic documents (no model is needed to evaluate the custom cases)."""
+    from state import EvidenceKind
+
+    def transcribe(raw: bytes, path: str) -> str:
+        return STATEMENT_TRANSCRIPT if "statement_71" in path else ""
+
+    return {EvidenceKind.DOCUMENT: transcribe}
+
+
+def run(llm_fallback=None, investigator=None, use_gate: bool = True, use_investigator: bool = True) -> List[tuple]:
     """Run the agent on every custom case; returns (case, state) pairs."""
     dataset, cases = build()
-    orchestrator = pipeline.build_orchestrator(dataset, [c.request for c in cases], llm_fallback, extractors={})
+    orchestrator = pipeline.build_orchestrator(
+        dataset, [c.request for c in cases], llm_fallback, extractors=custom_extractors(), investigator=investigator,
+        use_gate=use_gate, use_investigator=use_investigator)
     return [(c, orchestrator.run_case(dataset, c.request)) for c in cases]

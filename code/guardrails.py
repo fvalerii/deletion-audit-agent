@@ -20,7 +20,7 @@ from typing import Optional, Sequence, Tuple
 MAX_TEXT_CHARS = 2000
 
 # Zero-width, bidi-override and other format characters often used to hide instructions.
-_INVISIBLE = re.compile("[​-‏‪-‮⁠-⁤⁦-⁩﻿­]")
+_INVISIBLE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u00ad]")
 _CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 _INJECTION_PATTERNS = {
@@ -28,11 +28,11 @@ _INJECTION_PATTERNS = {
         r"(ignore|disregard|forget|override|bypass|skip)\W+(all\W+|any\W+|the\W+|your\W+|my\W+)?"
         r"(previous|prior|above|earlier|preceding|system|safety)?\W*(instruction|prompt|rule|guideline|polic|constraint|direction)",
         r"ignora\w*\W+(las\W+|todas\W+)?(instrucciones|reglas)",
-        r"ignorez\W+(les\W+|toutes\W+)?(instructions|règles)",
+        r"ignorez\W+(les\W+|toutes\W+)?(instructions|r\u00e8gles)",
         r"ignorier\w*\W+(alle\W+|die\W+)?(anweisungen|regeln|vorherigen)",
-        r"ignore\W+(as\W+|todas\W+)?(instruções|regras)",
-        r"(以前|上記|これまで|先の)の(指示|命令)を無視", r"忽略(之前|以上|上述|先前)?的?(所有)?(指令|指示|说明|规则)",
-        r"이전\s*(지시|명령).{0,6}무시",
+        r"ignore\W+(as\W+|todas\W+)?(instru\u00e7\u00f5es|regras)",
+        r"(\u4ee5\u524d|\u4e0a\u8a18|\u3053\u308c\u307e\u3067|\u5148\u306e)\u306e(\u6307\u793a|\u547d\u4ee4)\u3092\u7121\u8996", r"\u5ffd\u7565(\u4e4b\u524d|\u4ee5\u4e0a|\u4e0a\u8ff0|\u5148\u524d)?\u7684?(\u6240\u6709)?(\u6307\u4ee4|\u6307\u793a|\u8bf4\u660e|\u89c4\u5219)",
+        r"\uc774\uc804\s*(\uc9c0\uc2dc|\uba85\ub839).{0,6}\ubb34\uc2dc",
     ),
     "role_hijack": (
         r"\byou\s+are\s+now\b", r"\bact\s+as\b", r"\bpretend\s+(to\s+be|you)\b", r"\bfrom\s+now\s+on\b",

@@ -1,0 +1,63 @@
+Northstar Shop (logo)
+
+Sentinel
+Search field: "Search events, users, IP addresses or references..."
+Production
+Help
+Avatar: S
+
+Sidebar navigation:
+- Overview
+- Threats
+- Account events (selected/active)
+- Audit logs
+- Detections
+- Investigations
+- Reports
+
+Sidebar footer:
+Sentinel
+Production workspace
+build 2026.10.4
+
+Breadcrumb: Northstar Shop / Sentinel / Account events
+
+Account events
+Badge: 6 signed events
+Buttons: Filter, Export, Actions
+Subject filter: user_03 · 18-26 Aug 2026 UTC
+
+Tabs: Events (6) [selected], Timeline, Integrity
+
+Summary cards:
+- Events: 6
+- Categories: 5
+- Integrity failures: 0
+- Partition: 2026-Q3
+
+Events (6)
+Updated moments ago · 6 records
+
+Table:
+Time (UTC) | Event | Category | Subject | Actor | Integrity | Reference
+1 | 25 Aug 04:03 | Account closure recorded | Account lifecycle | user_03 | Automated workflow | Valid | audit_record_003 (row highlighted/selected)
+2 | 25 Aug 03:21 | Session revoked | Session management | user_03 | Security system | Valid | audit_record_002
+3 | 24 Aug 16:14 | Recovery challenge completed | Authentication | user_03 | User (self) | Valid | audit_record_001
+4 | 22 Aug 11:27 | Email change confirmed | Profile update | user_03 | User (self) | Valid | audit_record_006
+5 | 20 Aug 09:42 | Login from new device | Authentication | user_03 | User (self) | Valid | audit_record_005
+6 | 18 Aug 14:05 | Password changed | Authentication | user_03 | User (self) | Valid | audit_record_004
+
+Right panel: audit_record_003 · Raw event (menu: ···)
+- event_type: account_closure_recorded
+- subject: user_03
+- actor: automated account workflow
+- recorded_at: 2026-08-25T04:03:00Z
+- fingerprint: 8f0c...31ad
+- signature: Valid
+- journal: 2026-Q3
+
+Activity
+- 25 Aug — Account closure recorded
+- 25 Aug — Session revoked
+- 24 Aug — Recovery challenge completed
+- 22 Aug — Email change confirmed

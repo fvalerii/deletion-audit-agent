@@ -80,18 +80,51 @@ class CustomCasesTest(unittest.TestCase):
         self.assertGreaterEqual(len(cases), 3)
 
 
+def fake_arm(key, differs=()):
+    s = metrics.score_case("c", "INCOMPLETE", EXPECTED, "INCOMPLETE", list(EXPECTED))
+    audit = {"complete_claims": 1, "unsupported": [], "placeholder_claims": [], "open_slots": [], "gated": [], "unresolved": [],
+             "false_complete": [], "missed_complete": []}
+    return {"key": key, "label": f"arm {key}", "cfg": {}, "scores": [s], "states": {}, "aggregate": metrics.aggregate([s]),
+            "sample_audit": audit, "full_audit": dict(audit),
+            "full": {"rows": 1, "statuses": {}, "unresolved": 0, "loop_limit": [], "flagged": [], "account_ties": 0, "investigated": []},
+            "rows": {}, "custom": [], "usage": {"evidence reading": (2, 100, 10)}, "differs_from_fixed": list(differs)}
+
+
 class ReportTest(unittest.TestCase):
     def test_render_contains_every_required_section(self):
         s = metrics.score_case("c", "INCOMPLETE", EXPECTED, "INCOMPLETE", list(EXPECTED))
+        arm = fake_arm("A")
         data = {"aggregate": metrics.aggregate([s]), "scores": [s], "custom": [{
             "case_id": "x", "title": "t", "expected_status": "COMPLETE", "predicted_status": "COMPLETE", "steps_ok": True,
-            "checks": [], "passed": True, "expected": [], "got": []}], "failures": [], "extra_steps": [], "placeholders": [],
-            "models": "rules only", "tests": "n tests.", "full_run": {"rows": 1, "statuses": {}, "fallbacks": [], "loop_limit": [],
-                                                                      "flagged": [], "account_ties": 0}}
+            "checks": [], "passed": True, "expected": [], "got": []}], "failures": [], "extra_steps": [],
+            "models": "rules only", "tests": "n tests.", "sample_audit": arm["sample_audit"],
+            "arms": [fake_arm(k) for k in "ABCDEF"], "primary": "D", "investigator_mode": "assisted",
+            "full_run": {"rows": 1, "statuses": {}, "unresolved": 0, "loop_limit": [], "flagged": [], "account_ties": 0,
+                         "audit": arm["full_audit"], "investigated": []}}
         text = report.render(data)
         for needle in ("Case-level accuracy", "Step-level accuracy", "Field-level accuracy", "Sequence accuracy",
-                       "Custom evaluation cases", "Failures found and improvements made"):
+                       "Custom evaluation cases", "Failures found and improvements made", "Unsupported completion claims",
+                       "Model-assisted path against the fixed workflow"):
             self.assertIn(needle, text)
+        self.assertNotIn("placeholder row", text.split("## 9.")[0])   # no placeholder row exists any more
+
+
+class CompletionAuditTest(unittest.TestCase):
+    def test_unsupported_claims_need_a_gate_blocker_or_a_placeholder(self):
+        from types import SimpleNamespace
+        from evaluation.main import completion_audit
+
+        def st(status, authorized=True, notes=(), errors=()):
+            return SimpleNamespace(status=status, authorized=authorized, notes=list(notes), errors=list(errors), loop_limit_hit=False,
+                                   max_loops=5, requirements=[], resources=[])
+        states = {"ok": st("COMPLETE"), "err": st("COMPLETE", errors=["records/evidence_1: unreadable"]),
+                  "none": st(None), "inc": st("INCOMPLETE", notes=["GATE: COMPLETE refused: x"])}
+        labels = {c: ("INCOMPLETE" if c == "err" else "COMPLETE", None) for c in states}
+        plain = completion_audit(states, labels)
+        self.assertEqual((plain["complete_claims"], plain["unsupported"], plain["placeholder_claims"]), (2, ["err"], []))
+        self.assertEqual((plain["false_complete"], plain["missed_complete"], plain["gated"]), (["err"], ["inc", "none"], ["inc"]))
+        old = completion_audit(states, None, placeholders=True)
+        self.assertEqual((old["complete_claims"], old["unsupported"], old["placeholder_claims"]), (3, ["err", "none"], ["none"]))
 
 
 if __name__ == "__main__":
