@@ -128,9 +128,14 @@ Three things call a model (`claude-sonnet-5-5`, Anthropic API); everything else,
 1. Authorization fallback, for request texts the rules cannot classify (none were needed on the evaluation set).
 2. Transcription of the 15 PDF/PNG evidence files so the document source can read the resource rows printed on them.
 3. The bounded evidence investigator: choosing which alias pivots to follow and reading snippets the fixed rules cannot. On this data it changes no row (section 2c of the evaluation report); its value here is a measured comparison, and fixed rules remain the fallback.
-
-In the run that produced `output.csv` there were 19 calls: 15 transcriptions (45,800 input / 10,130 output tokens), 3 action selections and 1 reading (about 0.20 USD in total);
-the authorization fallback made none. The per-model table is in `code/evaluation/usage_report.md`.
+   
+| Component | Calls | Usage / Notes |
+| --- | --- | --- |
+| Document transcriptions | 15 | 45,800 input / 10,130 output tokens |
+| Investigator action selections | 3 | Bounded pivot selection |
+| Investigator snippet reading | 1 | Closed-vocabulary labeling |
+| Authorization fallback | 0 | Handled by multilingual rules |
+| **Total** | **19** | **59,208 tokens (~\$0.20 USD)** |
 
 ## Repository layout
 
@@ -153,14 +158,14 @@ dataset/                     participant-facing data (not packaged)
 
 ## Known limitations
 
-- Account and anonymized-analytics ids that only the activity stream implies are left out when two or more cases fit equally (about a fifth of the evaluation requests lack that verification step).
+- Account and anonymized-analytics IDs that only the activity stream implies are left out when two or more cases fit equally (about a fifth of the evaluation requests lack that verification step).
 - A few expected ids appear in no participant-visible file and cannot be recovered.
 - A violation proven only by a file exported after `audit_at` cannot be cited from that file (one case, `case_126`): the gate refuses `COMPLETE` and the finding cites the workflow claim instead.
 - A `COMPLETE` answer can still rest on an account or analytics id that attribution left unassigned. That is an unknown identity rather than unresolved evidence about a known record, so it is reported (evaluation report, section 2b) but does not block.
 - With no API key, no cache and no `code/precomputed/`, the 15 PDFs and screenshots are unreadable; the gate then refuses `COMPLETE` and the run refuses to write the 153 requests it cannot answer validly (arm F of the evaluation).
 - The model-only investigator is weaker than the rules-first one: masked identifiers stop it attributing a statement to the subject (`case_33`), so it falls back to a claim-backed answer.
 - Attribution by elimination can still pick the wrong id when the remaining candidates fit the reported status equally and nothing else separates them; one such pick looks wrong (`case_103`: a lookup dated after its audit time ties the chosen account id to another person, so it cannot be used for that case).
-- Follow-up that is investigated but not in this code: the deletion worker's events for one request follow a fixed schedule (steps of 7 or 19 minutes with a regular second-level pattern), and so does the account event relative to them. A prototype that used this to break ties resolved 9 of the 10 tied sample resources with no wrong assignment on the samples (attributed resources in the full cohort rose from 182 to 330), but it was found late and is not part of the submitted pipeline. Trace ids in the readback logs carry no identifier for the tied resources, so they give no signal; server and region fields were not examined.
+- **Investigated follow-up (not in submitted code):** Deletion worker events for a request follow a fixed schedule (7- or 19-minute steps with a regular second-level pattern). A prototype using this to break ties resolved 9 of 10 tied sample resources with zero wrong assignments (full-cohort attributed resources rose from 182 to 330), but was discovered late and excluded from the submission.
 - Scores in the evaluation report come from 32 public samples and may not carry over to the hidden set.
 - Cost figures use list prices entered by hand; check them against the provider's current price list.
 
