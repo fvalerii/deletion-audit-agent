@@ -1,5 +1,15 @@
 # Ghost Data Still Exists: deletion-audit agent
 
+---
+
+<p align="center">
+  <img src="./assets/hackerrank-orchestrate-october26.gif" alt="HackerRank Orchestrate Certificate" width="600"/>
+</p>
+*HackerRank Orchestrate Hackathon (October 2026) — Bronze Medal (Ranked 209 / 1,773)*
+
+
+---
+
 HackerRank Orchestrate, October 2026. For every request in `dataset/deletion_requests.csv` the agent decides whether
 deletion was really requested, rebuilds the state of the person's data at `audit_at` from the supplied evidence, applies
 `deletion_rules.csv`, and writes one row to `output.csv`:
