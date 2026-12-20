@@ -1,26 +1,29 @@
-# Ghost Data Still Exists: deletion-audit agent
+# Ghost Data Still Exists — Deletion-Audit Agent
 
----
+<p align="center">
+  <img src="https://img.shields.io/badge/HackerRank%20Orchestrate-Oct%202026-2EC866?style=for-the-badge&logo=hackerrank&logoColor=white" alt="HackerRank Orchestrate Oct 2026"/>
+  <img src="https://img.shields.io/badge/Bronze%20Medal-592%20%2F%204%2C094-CD7F32?style=for-the-badge" alt="Bronze Medal 592/4094"/>
+  <img src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.9+"/>
+  <img src="https://img.shields.io/badge/Claude-Sonnet%205.5-D97757?style=for-the-badge" alt="Claude Sonnet 5.5"/>
+  <img src="https://img.shields.io/badge/Strict%20F1-0.965-0F766E?style=for-the-badge" alt="Strict F1 0.965"/>
+  <img src="https://img.shields.io/badge/Tests-182%20Passing-22C55E?style=for-the-badge" alt="182 Passing Tests"/>
+  <img src="https://img.shields.io/badge/API%20Cost-~%240.20-1E293B?style=for-the-badge" alt="API Cost ~$0.20"/>
+</p>
 
 <p align="center">
   <img src="./assets/hackerrank-orchestrate-october26.gif" alt="HackerRank Orchestrate Certificate" width="600"/>
 </p>
 *HackerRank Orchestrate Hackathon (October 2026) — Bronze Medal (Ranked 592 / 4,094)*
 
-
 ---
 
-HackerRank Orchestrate, October 2026. For every request in `dataset/deletion_requests.csv` the agent decides whether
-deletion was really requested, rebuilds the state of the person's data at `audit_at` from the supplied evidence, applies
-`deletion_rules.csv`, and writes one row to `output.csv`:
+For every request in `dataset/deletion_requests.csv`, the agent decides whether deletion was really requested, rebuilds the state of the person's data at `audit_at` from the supplied evidence, applies `deletion_rules.csv`, and writes one row to `output.csv`:
 
 ```text
 case_id,deletion_status,steps_json
 ```
 
-`COMPLETE` rows carry evidence-backed verification steps; `INCOMPLETE` rows carry the findings, an ordered remediation
-plan and the checks that must pass afterwards; `NOT_APPLICABLE` rows (access, correction, export, marketing opt-out) carry `[]`.
-The full contract is in [`problem_statement.md`](./problem_statement.md).
+`COMPLETE` rows carry evidence-backed verification steps; `INCOMPLETE` rows carry the findings, an ordered remediation plan, and the checks that must pass afterwards; `NOT_APPLICABLE` rows (access, correction, export, marketing opt-out) carry `[]`. The full contract is in [`problem_statement.md`](./problem_statement.md).
 
 ## Requirements
 
@@ -37,9 +40,7 @@ python3 -m venv .venv
 cp .env.example .env                                  # then put your key in .env (git-ignored)
 ```
 
-Credentials are read from the environment or from `.env` (`ANTHROPIC_API_KEY=...`); they are never written to
-code, logs or reports. Optional variables: `AUDIT_LLM_MODEL` (default `claude-sonnet-5-5`) and `AUDIT_LLM=off`
-(never call a model).
+Credentials are read from the environment or from `.env` (`ANTHROPIC_API_KEY=...`); they are never written to code, logs, or reports. Optional variables: `AUDIT_LLM_MODEL` (default `claude-sonnet-5-5`) and `AUDIT_LLM=off` (never call a model).
 
 ## Run
 
