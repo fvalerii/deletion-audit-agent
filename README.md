@@ -5,7 +5,7 @@
 <p align="center">
   <img src="./assets/hackerrank-orchestrate-october26.gif" alt="HackerRank Orchestrate Certificate" width="600"/>
 </p>
-*HackerRank Orchestrate Hackathon (October 2026) — Bronze Medal (Ranked 209 / 1,773)*
+*HackerRank Orchestrate Hackathon (October 2026) — Bronze Medal (Ranked 592 / 4,094)*
 
 
 ---
